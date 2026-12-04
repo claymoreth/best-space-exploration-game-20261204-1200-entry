@@ -86,7 +86,13 @@ export function updateScan(G, dt) {
   if (!target && !scan.beltDone) {
     const b = G.system.belt;
     const d = Math.hypot(G.ship.x - b.x, G.ship.y - b.y);
-    if (Math.abs(d - b.radius) < b.width / 2 + 40) target = { id: 'belt', name: 'ASTEROID BELT' };
+    // The belt only counts when the ship is actually among the rocks:
+    // the bare ring band passed within ~300 px of Helio, so the Atlas
+    // entry completed itself in the first seconds after launch.
+    const nearRock = G.system.asteroids.some(
+      (a) => Math.hypot(G.ship.x - a.x, G.ship.y - a.y) < a.r + 90,
+    );
+    if (Math.abs(d - b.radius) < b.width / 2 + 40 && nearRock) target = { id: 'belt', name: 'ASTEROID BELT' };
   }
 
   if (!target) {

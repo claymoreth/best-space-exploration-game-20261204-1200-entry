@@ -36,7 +36,7 @@ function createGame() {
     hazards: createHazards(),
     particles: createParticles(),
     view: { w: 1280, h: 720 },
-    camera: { x: 0, y: -120 },
+    camera: { x: 0, y: -280 },
     state: 'title',
     time: 0,
     discoveries: 0,
@@ -108,8 +108,14 @@ let G = createGame();
 
 // ---- deterministic screenshot states (?shot=start|play|discovery|end) ----
 function applyShot(shot) {
+  // Snap the camera to the ship at the end of every branch: the shot
+  // states place the ship far from the spawn camera, and the eased
+  // camera was still travelling when the screenshot was taken (the
+  // ship was off-frame in 'discovery').
+  const snapCamera = () => { G.camera.x = G.ship.x; G.camera.y = G.ship.y; };
   if (shot === 'start') {
     G.state = 'title';
+    snapCamera();
     return;
   }
   if (shot === 'play') {
@@ -131,6 +137,7 @@ function applyShot(shot) {
     // A frozen banner: the shot must look identical every time it loads,
     // so the banner is pinned far into the future instead of expiring.
     G.banner('THALEA SURVEYED', 'Water Ice · richness 3/5 · Atlas 3/8', 99999);
+    snapCamera();
     return;
   }
   if (shot === 'discovery') {
@@ -151,6 +158,7 @@ function applyShot(shot) {
     G.log('Surveyed: VESK — Crystals secured, +24 salvage.', 'gold');
     G.log('ALIEN BEACON on VESK — a hidden world, AURORA, appears on the chart!', 'gold');
     G.banner('ALIEN BEACON', 'Hidden world AURORA revealed — richest find in the Reach', 99999);
+    snapCamera();
     return;
   }
   if (shot === 'end') {
@@ -166,6 +174,10 @@ function applyShot(shot) {
     G.finalStats = { timeLeft: 312, salvage: 148, discoveries: 8, hull: 76, fuel: 41 };
     G.finalScore = 312 * 2 + 148 + 8 * 25;
     G.bestAtlas = 8;
+    // The HUD clock must match the win panel's "Time to spare 5:12":
+    // the storm was left at its 15:00 initial value here.
+    G.hazards.storm = 312;
+    snapCamera();
   }
 }
 
@@ -202,6 +214,9 @@ window.addEventListener('keydown', (e) => {
   if (k === 'KeyR') {
     G = createGame();
     applyShot(SHOT);
+    // createGame resets the view to 1280x720; re-apply the real window
+    // size or the HUD would lay out for the wrong viewport after restart.
+    resize();
     return;
   }
   if (k === 'KeyU') {
@@ -402,11 +417,14 @@ function render() {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    // Name label.
-    ctx.fillStyle = p.surveyed ? '#8fe8a8' : '#fff';
-    ctx.font = 'bold 13px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(p.name, p.x, p.y - p.r - 12);
+    // Name label (hidden on the title screen: the panel already covers
+    // the centre and the labels bled through its text).
+    if (G.state !== 'title') {
+      ctx.fillStyle = p.surveyed ? '#8fe8a8' : '#fff';
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.name, p.x, p.y - p.r - 12);
+    }
     ctx.textAlign = 'left';
   }
 

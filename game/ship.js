@@ -8,7 +8,11 @@ import { addTrauma, spawnBurst, spawnThrust } from './particles.js';
 
 export function createShip() {
   return {
-    x: 0, y: -120, // launched just clear of Helio Station
+    // Launched clear of Helio Station's gravity well (pull range 230):
+    // at (0,-120) the ship fell straight into the station and took
+    // impact damage before the player touched anything. At (0,-280)
+    // the launch is calm and the player chooses when to engage.
+    x: 0, y: -280, // launched just clear of Helio Station
     vx: 0, vy: 0,
     angle: -Math.PI / 2, // nose up at launch
     radius: 12,
@@ -32,8 +36,10 @@ export function updateShip(G, dt) {
       ship.docked = false;
       ship.dockCooldown = 1.2;
       const away = Math.atan2(ship.y - 0, ship.x - 0);
-      ship.vx = Math.cos(away) * 40;
-      ship.vy = Math.sin(away) * 40;
+      // A firm push clear (was 40): the old nudge never escaped the
+      // station's pull and the ship fell straight back in for damage.
+      ship.vx = Math.cos(away) * 120;
+      ship.vy = Math.sin(away) * 120;
       G.audio.playClunk();
       G.log('Undocked from Helio Station.', 'info');
     }
@@ -57,8 +63,12 @@ export function updateShip(G, dt) {
   }
 
   // --- gravity wells: every visible planet pulls, stronger up close ---
+  // Helio Station has no gravity well: it is a station, not a planet,
+  // and its pull used to drag every fresh launch (and every undock)
+  // back into the station for impact damage.
   for (const p of G.system.planets) {
     if (p.hidden && !p.revealed) continue;
+    if (p.kind === 'station') continue;
     const dx = p.x - ship.x;
     const dy = p.y - ship.y;
     const d2 = dx * dx + dy * dy;
@@ -140,6 +150,13 @@ export function updateShip(G, dt) {
     ship.x = helio.x;
     ship.y = helio.y - (helio.r + ship.radius + 4);
     ship.angle = -Math.PI / 2;
+    // Forget the approach input: a thrust key still held from the
+    // approach used to undock the ship in the very next frame, so a
+    // docking never stuck (dock, undock, re-dock in under 2 s).
+    // The pilot must press a key fresh to leave.
+    G.input.keys.clear();
+    G.input.thrustX = 0;
+    G.input.thrustY = 0;
     G.audio.playClunk();
     G.log('Docked at Helio Station. Hold E to refuel, keys 1-3 for upgrades.', 'gold');
     onDocked(G);
