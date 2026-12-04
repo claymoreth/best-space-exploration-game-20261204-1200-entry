@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/claymoreth/best-space-exploration-game-20261204-1200-entry/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
 [![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/claymoreth/best-space-exploration-game-20261204-1200-entry/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
 
-**STATUS: BUILD — PREVIEW, BELUM SUBMIT.**
+**STATUS: SUBMITTED — submission 01a241c0-da5c-76af-b2bd-2692de41472d, stage scored, 26 pass / 3 skip / 0 fail (4 Des 2026, commit 3c801205).**
 
 ## About
 
