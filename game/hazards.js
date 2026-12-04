@@ -1,6 +1,6 @@
 // hazards.js — the storm clock, solar flares, and asteroid impacts.
 // The storm arrives at 0:00. Flares come every ~90 s with a 10 s
-// warning: shelter within 1.5x a planet's radius or stay docked, or
+// warning: shelter inside a planet's survey ring or stay docked, or
 // the hull pays. The belt rocks drift and hurt when they hit.
 import { damageHull } from './resources.js';
 import { addTrauma, spawnBurst } from './particles.js';
@@ -117,13 +117,18 @@ export function updateHazards(G, dt) {
   }
 }
 
-// Sheltered: docked, or within 1.5x any visible planet's radius.
+// Sheltered: docked, or inside any visible planet's survey ring
+// (planet radius + 70 — the dashed circle the player can SEE).
+// The old rule was 1.5x radius, which did not match the banner's
+// "shelter within a planet ring": for small Meridian (r 30) the safe
+// band was 42-45 px wide — 3 px — and a pilot sitting inside the
+// dashed ring still took full flare damage. The ring is the rule now.
 export function sheltered(G) {
   if (G.ship.docked) return true;
   for (const p of G.system.planets) {
     if (p.hidden && !p.revealed) continue;
     const d = Math.hypot(G.ship.x - p.x, G.ship.y - p.y);
-    if (d < p.r * 1.5) return true;
+    if (d < p.r + 70) return true;
   }
   return false;
 }
